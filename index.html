@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Diamond IQ｜棒球守備戰術訓練</title>
+<meta name="description" content="點擊球場，觀察九位守備員、跑者、補位和傳球路線的互動棒球戰術訓練。">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="#" aria-label="Diamond IQ 首頁"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 38 20 20 38 2 20Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 10 30 20 20 30 10 20Z" fill="currentColor" opacity=".18"/><path d="M20 10 30 20 20 30 10 20Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg></span><span><strong>DIAMOND <b>IQ</b></strong><small>棒球守備戰術訓練</small></span></a>
+  <div class="header-status"><span class="status-dot"></span> 戰術模擬器 <span class="header-divider"></span><span class="dim">9 人守備</span></div>
+  <button id="helpBtn" class="outline help-btn" aria-label="使用說明">? <span>操作說明</span></button>
+</header>
+<main>
+  <section class="intro"><div><h1 id="modeTitle">棒球守備戰術模擬器</h1><p id="modeDescription">點擊球場任意守備區域，立即觀察全隊的接球、補位與傳球決策。</p></div><button id="randomTop" class="primary"><span class="dice">⚄</span> 隨機打球</button></section>
+  <nav id="modeTabs" class="mode-tabs" aria-label="訓練模式">
+    <button data-mode="free" class="mode-tab selected" aria-pressed="true"><span class="mode-symbol">◇</span><span><strong>自由模擬</strong><small>全隊自動跑位</small></span></button>
+    <button data-mode="training" class="mode-tab" aria-pressed="false"><span class="mode-symbol">◎</span><span><strong>選手訓練</strong><small>跑位測驗與回饋</small></span></button>
+    <button data-mode="coach" class="mode-tab" aria-pressed="false"><span class="mode-symbol">◈</span><span><strong>教練戰術</strong><small>自訂陣型與路線</small></span></button>
+  </nav>
+  <div class="scorestrip" aria-live="polite">
+    <div class="score-section"><span class="mini-label">比賽情境</span><strong id="situationText">無人出局・一壘有人</strong></div>
+    <div class="score-section"><span class="mini-label">出局數</span><div id="outDots" class="out-dots"><i></i><i></i><i></i><strong>0 OUT</strong></div></div>
+    <div class="score-section base-score"><span class="mini-label">壘上狀況</span><div class="base-mini" aria-label="壘包狀態"><i data-base="2"></i><i data-base="3"></i><i data-base="1"></i></div></div>
+    <div class="score-section"><span class="mini-label">本次練習</span><strong id="practiceCount">00 球</strong></div>
+    <div class="score-section phase-score"><span class="mini-label">模擬狀態</span><strong id="phaseBadge"><span class="status-dot"></span> 等待打擊</strong></div>
+  </div>
+  <nav class="mobile-nav" aria-label="快速導覽">
+    <a href="#fieldPanel"><span aria-hidden="true">◇</span> 球場</a>
+    <a href="#settingsPanel"><span aria-hidden="true">◈</span> 情境設定</a>
+    <a href="#analysisPanel"><span aria-hidden="true">▤</span> 戰術分析</a>
+  </nav>
+  <div class="workspace">
+    <aside class="panel settings" id="settingsPanel">
+      <div class="panel-head"><span class="section-icon">◈</span><h2>情境設定</h2></div>
+      <div class="section-label">快速情境</div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset" data-preset="0">空壘</button><button class="preset selected" data-preset="1">一壘有人</button><button class="preset" data-preset="2">一、二壘</button><button class="preset" data-preset="3">一、三壘</button><button class="preset" data-preset="4">滿壘</button><button class="preset" data-preset="5">二出局得點圈</button>
+      </div>
+      <div class="sep"></div>
+      <div class="section-label">出局數</div><div id="outsControls" class="segments"><button data-out="0" class="selected">0</button><button data-out="1">1</button><button data-out="2">2</button></div>
+      <div class="section-label">壘上跑者 <small>點擊設定</small></div>
+      <div class="bases-control" id="baseControls"><button data-runner="2" class="b2"><span>2B</span></button><button data-runner="3" class="b3"><span>3B</span></button><button data-runner="1" class="b1 occupied"><span>1B</span></button><span class="home-small"></span></div>
+      <div class="sep"></div>
+      <div class="section-label">擊球類型</div><div id="hitControls" class="hit-list">
+        <button data-hit="ground" class="selected"><span class="hit-icon">↗</span><span><strong>滾地球</strong><small>內野處理與封殺</small></span><span class="check">✓</span></button>
+        <button data-hit="fly"><span class="hit-icon">⌒</span><span><strong>高飛球</strong><small>接殺、接應與觸壘</small></span><span class="check">✓</span></button>
+        <button data-hit="line"><span class="hit-icon">⟶</span><span><strong>平飛球</strong><small>快速反應與外野回傳</small></span><span class="check">✓</span></button>
+        <button data-hit="bunt"><span class="hit-icon">⤴</span><span><strong>觸擊球</strong><small>趨前與一壘補位</small></span><span class="check">✓</span></button>
+      </div>
+      <div class="sep"></div>
+      <label class="section-label" for="strategy">優先傳球目標</label><select id="strategy"><option value="auto">自動判斷（依情境）</option><option value="1">一壘</option><option value="2">二壘</option><option value="3">三壘</option><option value="0">本壘</option></select>
+      <p class="tiny">可切換傳球目標，比較不同守備選擇。</p>
+    </aside>
+    <section class="field-panel panel" id="fieldPanel" aria-label="實況守備圖">
+      <div class="field-head"><div><h2><span class="live-dot"></span> 實況守備圖</h2><small id="fieldSubtitle">上帝視角・點擊落點</small></div><div class="field-tools"><button id="pathsBtn" class="toggle active" aria-pressed="true">⌁ 跑位線</button><button id="labelsBtn" class="toggle active" aria-pressed="true">Aa 位置</button><button id="expandField" class="toggle expand-btn" aria-pressed="false"><span aria-hidden="true">⛶</span> 放大</button></div></div>
+      <div id="trainingTools" class="mode-tools mode-top" hidden>
+        <div class="mode-form">
+          <label for="trainPosition">訓練位置<select id="trainPosition"></select></label>
+          <label for="trainSource">出題方式<select id="trainSource"><option value="random">隨機比賽情境</option><option value="configured">依情境設定</option></select></label>
+          <button id="trainNew" class="primary mode-action">開始測驗</button>
+        </div>
+        <div id="trainQuestion" class="mode-instruction" role="status">選擇守備位置後開始測驗，系統會隨機出題。</div>
+      </div>
+      <div id="coachTools" class="mode-tools mode-top" hidden>
+        <div class="coach-controls">
+          <div class="segments coach-modes" aria-label="戰術板工具">
+            <button data-coach-tool="position" class="selected" aria-pressed="true">調整站位</button><button data-coach-tool="route" aria-pressed="false">繪製路線</button><button data-coach-tool="hit" aria-pressed="false">模擬擊球</button>
+          </div>
+          <label for="coachPlayer">球員<select id="coachPlayer"></select></label>
+          <label for="coachFormation">快速陣型<select id="coachFormation"><option value="custom">自訂站位</option><option value="standard">標準守備</option><option value="in">內野趨前</option><option value="deep">外野深守</option><option value="right">右打側重</option></select></label>
+        </div>
+        <div class="mode-instruction" id="coachInstruction" role="status">拖曳藍色球員，或選取球員後點擊球場，調整起始站位。</div>
+      </div>
+      <div class="field-wrap" id="fieldWrap"><canvas id="field" aria-label="互動棒球場，點擊設定擊球落點" tabindex="0"></canvas><div id="field提示" class="field-hint"><span class="target-icon">◎</span><span>點擊球場發動擊球</span></div><div id="fieldToast" class="field-toast" role="status"></div><div class="field-corner">DIAMOND IQ • SIM</div></div>
+      <div class="legend"><span><i class="legend-player"></i> 守備員</span><span><i class="legend-runner"></i> 跑者</span><span><i class="legend-ball"></i> 球</span><span><i class="legend-line"></i> 跑位</span><span><i class="legend-throw"></i> 傳球</span></div>
+      <div id="trainingAnswer" class="mode-tools mode-answer" hidden>
+        <div class="answer-title"><strong>你的守備任務</strong><span id="trainPointText" class="dim">先在球場選擇跑位終點</span></div>
+        <div id="trainRoles" class="segments answers" aria-label="選擇守備任務">
+          <button data-role="field" aria-pressed="false">接球</button><button data-role="cover" aria-pressed="false">補壘／接傳球</button><button data-role="cut" aria-pressed="false">截球接力</button><button data-role="backup" aria-pressed="false">後援接應</button>
+        </div>
+        <div class="mode-actions"><button id="trainSubmit" class="primary" disabled>確認答案</button><button id="trainSolution" class="outline" hidden>播放參考跑位</button></div>
+        <div id="trainFeedback" class="train-feedback" role="status" hidden></div>
+      </div>
+      <div id="coachActions" class="mode-tools mode-answer" hidden>
+        <div class="mode-actions coach-actions"><button id="coachPlay" class="primary">播放自訂路線</button><button id="coachStop" class="outline">回到起點</button><button id="coachUndo" class="outline">復原</button><button id="coachClear" class="outline">清除選手路線</button></div>
+        <div class="mode-instruction" id="coachRouteStatus" role="status">尚無自訂路線。</div>
+      </div>
+      <div class="playback" id="playbackPanel"><div class="progressbar"><div id="progressFill"></div></div><div class="play-row"><button id="playPause" class="play-button" aria-label="暫停或繼續" disabled>▶</button><button id="replay" class="outline compact" disabled>↻ 重播</button><button id="reset" class="outline compact">⟲ 重置</button><span id="timeLabel" class="mono">00.0 / 00.0 s</span><div class="speed"><label for="speed">速度</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></div></div>
+      <div class="field-footer" id="fieldFooter"><span>提示：點擊球場內任何位置，觀察全隊如何應對擊球。</span><button id="nextPlay" class="outline" disabled>套用結果・下一球</button></div>
+    </section>
+    <aside class="panel analysis-panel" id="analysisPanel">
+      <div class="panel-head"><span class="section-icon">▤</span><h2 id="analysisHeading">戰術分析</h2></div>
+      <div id="trainReview" hidden>
+        <div class="section-label">本機訓練紀錄</div>
+        <div class="train-stats"><div><small>作答次數</small><strong id="statAttempts">0</strong></div><div><small>符合參考</small><strong id="statAccuracy">—</strong></div><div><small>平均時間</small><strong id="statTime">—</strong></div></div>
+        <div class="sep"></div><div class="section-label">近期練習</div><div id="trainHistory" class="mode-history"></div>
+        <div class="mode-note">評分依本網站簡化的戰術模型，實戰站位仍以教練指示為準。</div>
+      </div>
+      <div id="coachReview" hidden>
+        <div class="section-label">目前陣型與路線</div><div id="coachRoster" class="coach-roster"></div>
+        <div class="sep"></div><div class="section-label">儲存訓練情境</div>
+        <label class="mode-label" for="scenarioName">情境名稱</label><input id="scenarioName" class="mode-input" maxlength="50" placeholder="例如：一、三壘防守">
+        <label class="mode-label" for="scenarioNotes">教練備註</label><textarea id="scenarioNotes" class="mode-input" rows="3" maxlength="240" placeholder="補位原則、口令或教學重點"></textarea>
+        <button id="scenarioSave" class="primary full-width">儲存情境</button>
+        <div class="sep"></div><label class="section-label" for="scenarioList">已儲存情境</label><select id="scenarioList"><option value="">尚無儲存情境</option></select>
+        <div class="mode-actions"><button id="scenarioLoad" class="outline" disabled>載入情境</button><button id="scenarioDelete" class="outline" disabled>刪除</button></div>
+        <div class="mode-note" id="scenarioStatus" role="status">情境儲存在目前的瀏覽器，可隨時載入重複教學。</div>
+      </div>
+      <div id="analysisBody">
+      <div id="analysisIntro" class="analysis-intro"><span class="analysis-badge">等待練習</span><h3>每一球都有任務</h3><p>擊球後，系統會依據落點與跑者情況分配守備工作。</p></div>
+      <div class="section-label">本球分工</div><div class="assignment" id="assignments"><div class="assignment-empty"><div>◎</div> 點擊球場開始模擬<br>這裡會顯示 9 位球員的任務</div></div>
+      <div class="sep"></div><div class="section-label">戰術時間軸</div>
+      <div id="timeline" class="timeline"><div class="timeline-item pending"><i></i><div><strong>擊球</strong><small>等待落點</small></div></div><div class="timeline-item pending"><i></i><div><strong>接球與補位</strong><small>守備員同步移動</small></div></div><div class="timeline-item pending"><i></i><div><strong>傳球與跑壘</strong><small>判斷下一個出局機會</small></div></div></div>
+      <div class="sep"></div><div class="section-label">教練提示</div><div class="coach" id="coachTip"><span>✦</span><p>守備不只接球。沒有接球的球員也要積極補壘、接應或擔任後援。</p></div>
+      </div>
+    </aside>
+  </div>
+  <footer>Diamond IQ · 防守戰術教學模擬 <span>實際站位及傳球選擇須依球速、跑者速度、球隊戰術與教練指示調整。</span></footer>
+</main>
+<dialog id="helpDialog"><div class="dialog-head"><h2>如何使用 Diamond IQ</h2><button id="closeHelp" class="outline" aria-label="關閉">✕</button></div><ol><li>先設定出局數、壘上跑者與擊球類型。</li><li>點擊球場任一界內區域（或按「隨機打球」），選定擊球落點。</li><li>觀察藍色守備員跑位、橘色跑者移動與黃色傳球路線。戰術分析會同步呈現任務。</li><li>使用重播、慢速播放及跑位線觀察細節，也可選擇優先傳球目標比較策略。</li><li>模擬結束後，按「套用結果・下一球」延續壘上狀況；重置可回到本球開始。</li><li>選手訓練：先選擇位置並出題，再點擊預計跑到的位置，選擇任務並送出答案。</li><li>教練戰術：拖曳球員調整站位，切換「繪製路線」後在球場逐點設定路線；可播放演練或儲存情境。</li></ol><p class="dialog-note">這是簡化的教學模擬，並非正式賽事判決或唯一正確的守備策略。</p></dialog>
+<script src="app.js?v=3"></script>
+</body></html>
